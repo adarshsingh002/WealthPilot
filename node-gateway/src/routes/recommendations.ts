@@ -1,8 +1,8 @@
 import { Router, Request, Response } from "express";
-import { getDb } from "../db/mongo";
-import { requireAuth } from "../middleware/auth";
-import { mlServiceClient } from "../services/mlClient";
-import { PortfolioSnapshotDocument } from "../types/portfolio";
+import { getDb } from "../db/mongo.js";
+import { requireAuth } from "../middleware/auth.js";
+import { mlServiceClient } from "../services/mlClient.js";
+import { PortfolioSnapshotDocument } from "../types/portfolio.js";
 
 const router = Router();
 
