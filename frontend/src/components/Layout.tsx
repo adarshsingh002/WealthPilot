@@ -35,6 +35,12 @@ export default function Layout() {
             >
               Community
             </NavLink>
+            <NavLink
+              to="/sandbox"
+              className={({ isActive }) => `nav-pill ${isActive ? "nav-pill-active" : "nav-pill-inactive"}`}
+            >
+              What-If Sandbox
+            </NavLink>
           </nav>
 
           <div className="flex items-center gap-3">
@@ -62,6 +68,12 @@ export default function Layout() {
             className={({ isActive }) => `nav-pill flex-1 text-center ${isActive ? "nav-pill-active" : "nav-pill-inactive"}`}
           >
             Community
+          </NavLink>
+          <NavLink
+            to="/sandbox"
+            className={({ isActive }) => `nav-pill flex-1 text-center ${isActive ? "nav-pill-active" : "nav-pill-inactive"}`}
+          >
+            Sandbox
           </NavLink>
         </nav>
       </header>

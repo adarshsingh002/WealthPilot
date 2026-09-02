@@ -6,6 +6,7 @@ import portfolioRouter from "./routes/portfolio.js";
 import recommendationsRouter from "./routes/recommendations.js";
 import chatRouter from "./routes/chat.js";
 import communityRouter from "./routes/community.js";
+import scenariosRouter from "./routes/scenarios.js";
 
 import { createServer } from "http";
 import { Server } from "socket.io";
@@ -64,6 +65,7 @@ app.use(portfolioRouter);
 app.use(recommendationsRouter);
 app.use(chatRouter);
 app.use(communityRouter);
+app.use(scenariosRouter);
 
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });

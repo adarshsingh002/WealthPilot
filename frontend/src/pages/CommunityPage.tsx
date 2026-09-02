@@ -20,7 +20,7 @@ export default function CommunityPage() {
   const [isLocalTyping, setIsLocalTyping] = useState(false);
 
   const socketRef = useRef<Socket | null>(null);
-  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const loadPosts = useCallback(async () => {
     setLoading(true);

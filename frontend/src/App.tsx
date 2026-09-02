@@ -8,6 +8,7 @@ import Login from "./pages/Login";
 import PortfolioPage from "./pages/PortfolioPage";
 import Register from "./pages/Register";
 import CommunityPage from "./pages/CommunityPage";
+import WhatIfSandboxPage from "./pages/WhatIfSandboxPage";
 
 function AppRoutes() {
   const { user, loading } = useAuth();
@@ -35,6 +36,7 @@ function AppRoutes() {
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/portfolio" element={<PortfolioPage />} />
         <Route path="/community" element={<CommunityPage />} />
+        <Route path="/sandbox" element={<WhatIfSandboxPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

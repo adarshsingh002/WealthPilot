@@ -1,0 +1,98 @@
+// Prisma schema for WealthPilot "What-If" Life Decision Sandbox
+// Database: PostgreSQL / Compatible SQL engine
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum ScenarioCategory {
+  CAREER
+  REAL_ESTATE
+  MARKET_SHOCK
+  CUSTOM
+}
+
+enum ScenarioStatus {
+  DRAFT
+  ACTIVE_CONSIDERATION
+  ARCHIVED
+  APPLIED
+}
+
+model UserPortfolioSnapshot {
+  id                      String           @id @default(uuid())
+  userId                  String           @map("user_id")
+  snapshotDate            DateTime         @default(now()) @map("snapshot_date")
+  totalNetWorth           Float            @map("total_net_worth")
+  liquidCash              Float            @map("liquid_cash")
+  monthlyIncome           Float            @default(0) @map("monthly_income")
+  monthlyExpenses         Float            @default(0) @map("monthly_expenses")
+  taxRatePct              Float            @default(25.0) @map("tax_rate_pct")
+  assets                  Json             // Array of baseline assets at time of freeze
+  macroContext            Json             @map("macro_context") // Inflation, VIX, expected ROIs
+
+  scenarios               SavedScenario[]
+
+  @@index([userId, snapshotDate])
+  @@map("user_portfolio_snapshots")
+}
+
+model SavedScenario {
+  id                      String                @id @default(uuid())
+  userId                  String                @map("user_id")
+  title                   String
+  description             String?
+  category                ScenarioCategory      @default(CUSTOM)
+  status                  ScenarioStatus        @default(DRAFT)
+  isPinned                Boolean               @default(false) @map("is_pinned")
+  baselineSnapshotId      String                @map("baseline_snapshot_id")
+  baselineSnapshot        UserPortfolioSnapshot @relation(fields: [baselineSnapshotId], references: [id], onDelete: Cascade)
+  
+  // Structured modifier parameters tree
+  modifiers               ScenarioModifier?
+
+  createdAt               DateTime              @default(now()) @map("created_at")
+  updatedAt               DateTime              @updatedAt @map("updated_at")
+
+  @@index([userId, status])
+  @@map("saved_scenarios")
+}
+
+model ScenarioModifier {
+  id                      String        @id @default(uuid())
+  scenarioId              String        @unique @map("scenario_id")
+  scenario                SavedScenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+
+  // Cash flow deltas (income/expense adjustments with start/end month)
+  cashFlowDeltas          Json          @default("[]") @map("cash_flow_deltas")
+  
+  // Lump-sum transfers (asset sales, purchases, tax haircuts)
+  lumpSumTransfers        Json          @default("[]") @map("lump_sum_transfers")
+  
+  // Macro multipliers (inflation delta, equity shock %, real estate adjustment %)
+  macroMultipliers        Json          @default("{}") @map("macro_multipliers")
+  
+  // Debt service modifications
+  debtModifications       Json          @default("[]") @map("debt_modifications")
+
+  createdAt               DateTime      @default(now()) @map("created_at")
+  updatedAt               DateTime      @updatedAt @map("updated_at")
+
+  @@map("scenario_modifiers")
+}
+
+model ScenarioComparisonSession {
+  id                      String   @id @default(uuid())
+  userId                  String   @map("user_id")
+  title                   String   @default("Multi-Scenario Comparison")
+  scenarioIds             Json     @map("scenario_ids") // Array of 2 to 3 scenario IDs
+  createdAt               DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("scenario_comparison_sessions")
+}
