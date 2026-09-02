@@ -144,3 +144,19 @@ class PortfolioRecommendationResponse(BaseModel):
     generated_at: date
     summary: OptimizationSummary
     asset_recommendations: list[AssetRecommendation]
+
+
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant", "model"]
+    content: str
+
+
+class ChatRequest(BaseModel):
+    messages: list[ChatMessage]
+    assets: list[dict] = Field(default_factory=list)
+    macro_context: dict = Field(default_factory=dict)
+
+
+class ChatResponse(BaseModel):
+    success: bool = True
+    reply: str

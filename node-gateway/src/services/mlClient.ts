@@ -1,5 +1,5 @@
 import axios, { AxiosInstance } from "axios";
-import { PortfolioSnapshotDocument } from "../types/portfolio";
+import { PortfolioSnapshotDocument } from "../types/portfolio.js";
 
 export interface MlRecommendationResponse {
   user_id: string;
@@ -21,13 +21,24 @@ export interface MlRecommendationResponse {
   }>;
 }
 
+export interface MlChatPayload {
+  messages: Array<{ role: "user" | "assistant" | "model"; content: string }>;
+  assets: any[];
+  macro_context: Record<string, any>;
+}
+
+export interface MlChatResponse {
+  success: boolean;
+  reply: string;
+}
+
 class MlServiceClient {
   private readonly http: AxiosInstance;
 
   constructor(baseURL: string) {
     this.http = axios.create({
       baseURL,
-      timeout: 10_000,
+      timeout: 20_000,
       headers: { "Content-Type": "application/json" },
     });
   }
@@ -39,6 +50,11 @@ class MlServiceClient {
       "/v1/recommendations/portfolio",
       payload,
     );
+    return response.data;
+  }
+
+  async sendChatPrompt(payload: MlChatPayload): Promise<MlChatResponse> {
+    const response = await this.http.post<MlChatResponse>("/v1/chat", payload);
     return response.data;
   }
 }
